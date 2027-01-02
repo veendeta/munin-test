@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUNIN | Aura At Its Peak</title>
+<meta name="description" content="MUNIN, Aura At Its Peak. The Triad of Intent: Mind, Evolve, Memory.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('munin-theme')||'dark'}catch(e){}document.documentElement.classList.add('js');try{if(localStorage.getItem('munin-motion')==='on')document.documentElement.classList.add('motion')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&family=Montserrat:wght@400;600&display=swap">
+<style>
+:root{--white:#fff;--black:#000;--navy:#001159;--grey:#878fad;--neon:#0030ff;
+--bg:var(--black);--fg:var(--white);--muted:var(--grey);--card:var(--navy);
+--line:rgba(135,143,173,.4);--head:calc(104px + env(safe-area-inset-top,0px));--pad:clamp(20px,5vw,64px);
+--serif:'Gentium Book Plus',Georgia,serif;--sans:'Montserrat',system-ui,sans-serif;
+/* Logo 1 warna. Jika logo Anda berwarna, ganti kedua filter menjadi none */
+--logo:brightness(0) invert(1);color-scheme:dark}
+[data-theme=light]{--bg:var(--white);--fg:var(--black);--muted:var(--navy);--card:var(--white);--logo:brightness(0);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-gutter:stable;scroll-padding-top:var(--head)}
+html:has(dialog[open]){overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.7 var(--sans);transition:background .3s,color .3s}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.1}
+h2{font-size:clamp(2rem,6vw,3.5rem);margin-bottom:24px}
+:focus-visible{outline:2px solid var(--neon);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:8px 20px;border:1px solid currentColor;font:600 13px var(--sans);text-decoration:none;transition:.2s}
+.btn.solid{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+
+header{position:fixed;inset:0 0 auto;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:12px;height:60px;padding:0 var(--pad)}
+.logo{margin-right:auto;font:700 22px var(--serif);text-decoration:none}
+.logo img{height:24px;width:120px;object-fit:contain;object-position:left;filter:var(--logo)}
+.bar .btn{min-height:36px;padding:4px 14px;font-size:12px}
+nav{position:relative;display:flex;justify-content:space-between;gap:6px;height:40px;padding:0 var(--pad);overflow-x:auto}
+nav a{display:flex;align-items:center;flex:1;justify-content:center;white-space:nowrap;font-size:11px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--fg);border-color:var(--neon)}
+.progress{position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--neon);transform-origin:left;transform:scaleX(0)}
+#pct{min-width:4ch;text-align:right;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+section{padding:72px var(--pad);scroll-margin-top:0}
+#hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;background:var(--navy);color:#fff;isolation:isolate;padding-bottom:48px}
+#hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 35%,rgba(0,0,0,.8))}
+h1{font-size:clamp(4rem,21vw,16rem);line-height:.9}
+.tag{font:400 clamp(1.4rem,4vw,2.4rem) var(--serif);margin:12px 0 28px}
+#hero .btn{background:#fff;color:#000;border-color:#fff}
+
+.triad{display:grid;border-top:1px solid var(--line)}
+.triad article{padding:28px 0;border-bottom:1px solid var(--line)}
+.triad h3{font-size:clamp(2.4rem,7vw,4rem);margin-bottom:8px}
+.triad p{color:var(--muted);max-width:36ch}
+.filters{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.filters button{min-height:40px;padding:4px 16px;border:1px solid var(--line);font-size:12px;font-weight:600}
+.filters [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+.product{text-align:left;display:block;width:100%}
+.frame{position:relative;aspect-ratio:4/5;background:var(--navy);color:#fff;overflow:hidden}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.frame.missing::after{content:attr(data-path);position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-size:11px;text-align:center;overflow-wrap:anywhere}
+.product h3{font-size:1.25rem;margin-top:10px}
+.product small,.note{font-size:12px;color:var(--muted)}
+.note{margin-top:24px}
+
+
+.table{overflow-x:auto;max-width:720px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+
+footer{padding:48px var(--pad) calc(48px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+footer nav{height:auto;flex-wrap:wrap;justify-content:flex-start;gap:8px 24px;padding:0;margin:16px 0}
+footer nav a{flex:none;font-size:13px;min-height:36px}
+
+dialog{margin:auto;width:min(920px,100% - 20px);max-height:92dvh;overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+dialog[open]{animation:pop .4s cubic-bezier(.16,1,.3,1)}
+dialog.closing{animation:pop .22s cubic-bezier(.7,0,.84,0) reverse forwards}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.97)}}
+.close{position:sticky;top:0;z-index:2;display:block;margin-left:auto;padding:10px 16px;background:var(--bg);font-size:13px;font-weight:600}
+.detail{display:grid;gap:24px;padding:0 16px 20px}
+.thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding:3px}
+.thumbs button{flex:0 0 60px;border:2px solid transparent}
+.thumbs [aria-pressed=true]{border-color:var(--neon)}
+.detail h2{font-size:2rem;margin-bottom:12px}
+.detail ul{padding-left:18px}
+.actions{display:grid;gap:8px;margin-top:20px}
+
+@media(min-width:760px){
+ nav a{font-size:12px}
+ .triad{grid-template-columns:repeat(3,1fr);gap:32px}
+ .triad article{border:0}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
+ .detail{grid-template-columns:1fr 1fr;padding:0 28px 28px}
+}
+@media(prefers-reduced-motion:reduce){
+ html:not(.motion){scroll-behavior:auto}
+ html:not(.motion) *,html:not(.motion) *::before,html:not(.motion) *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+.switch{position:relative;width:60px;height:32px;flex:none;border:1px solid var(--line);border-radius:99px;background:var(--navy)}
+.switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transform:translateX(28px);transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .45s;box-shadow:inset -8px -5px 0 var(--grey)}
+.switch[aria-checked=false]{background:var(--grey)}
+.switch[aria-checked=false] i{transform:none;box-shadow:0 0 10px 2px #fff}
+main{overflow-x:clip}
+.d3{will-change:transform,opacity}
+#hero{align-items:stretch;justify-content:center;text-align:center;padding-top:calc(var(--head) + 16px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#burst{display:block;width:100%;height:min(46vh,420px);touch-action:pan-y;cursor:pointer}
+#hero .btn{align-self:center}
+.calc{max-width:720px;margin-bottom:40px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.fields label{font-size:12px;font-weight:600}
+.fields input,.fields select{width:100%;min-height:44px;margin-top:4px;padding:0 10px;font:16px var(--sans);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:0}
+#result{font:700 clamp(2rem,9vw,3.5rem) var(--serif);line-height:1.2}
+.matrix{font-size:12px;margin-top:12px}
+.matrix td,.matrix th{padding:8px 4px;transition:background .3s,color .3s}
+.matrix .on{background:var(--neon);color:#fff;font-weight:600}
+.shop{display:grid;gap:12px;max-width:520px}
+.shop .btn{min-height:56px;font-size:15px}
+.content{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:720px;margin-top:32px}
+.content a{text-decoration:none;font-size:13px}
+.d3.btn,.d3.product{transition:background-color .2s,color .2s,border-color .2s}
+/* Warna ring tombol: ubah di sini */
+:root{--ring-wa:#001159,#0030ff,#001159,#0030ff,#001159;--ring-shopee:#001159,#0030ff,#001159,#0030ff,#001159}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.btn.ring{--in:var(--bg);--stops:var(--ring-wa);border:3px solid transparent;border-radius:99px;color:var(--fg);box-shadow:0 0 0 1px var(--line);background:linear-gradient(var(--in),var(--in)) padding-box,linear-gradient(120deg,var(--stops)) border-box}
+.btn.ring.shp{--stops:var(--ring-shopee)}
+@supports (background:conic-gradient(red,blue)){.btn.ring{background:linear-gradient(var(--in),var(--in)) padding-box,conic-gradient(from var(--a,0deg),var(--stops)) border-box;animation:spin 2.8s linear infinite}}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active,.filters button:active,.gnav:active,nav a:active{scale:.96}
+.btn:active,.filters button:active{background:var(--neon);border-color:var(--neon);color:#fff}
+.btn.ring:active{--in:var(--navy);border-color:transparent;color:#fff;background:linear-gradient(var(--in),var(--in)) padding-box,linear-gradient(120deg,var(--stops)) border-box}
+@media(hover:hover) and (pointer:fine){
+ .btn:hover,.btn.solid:hover,#hero .btn:hover{background:var(--neon);border-color:var(--neon);color:#fff}
+ .btn.ring:hover{--in:var(--navy);border-color:transparent;color:#fff;background:linear-gradient(var(--in),var(--in)) padding-box,conic-gradient(from var(--a,0deg),var(--stops)) border-box}
+ .filters button:hover,nav a:hover{border-color:var(--neon)}
+ .product:hover img{transform:scale(1.03)}
+ .product:hover .frame{box-shadow:inset 0 0 0 2px var(--neon)}
+}
+.filters button{border-radius:99px;transition:scale .15s,background-color .2s}
+.matrix td{cursor:pointer}.matrix td:active{background:var(--navy);color:#fff}
+.gallery{position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.slides .frame{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.gnav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:22px}
+.gnav.prev{left:8px}.gnav.next{right:8px}.gnav:disabled{opacity:.3}
+#count{position:absolute;right:8px;bottom:8px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+.sheethead{position:sticky;top:0;z-index:2;background:var(--bg)}
+.handle{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50%;z-index:30;width:max-content;max-width:90%;padding:10px 18px;border-radius:99px;background:var(--navy);color:#fff;border:1px solid var(--grey);font:600 13px var(--sans);animation:toast .25s}
+@keyframes toast{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:759px){
+ nav{justify-content:flex-start;scrollbar-width:none;padding:0 12px}
+ nav a{flex:0 0 auto;padding:0 18px;font-size:12px}
+ .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-inline:calc(var(--pad) * -1);padding:4px var(--pad)}
+ .filters button{flex:0 0 auto;scroll-snap-align:start}
+ dialog{margin:auto 0 0;width:100%;max-width:100%;max-height:92dvh;border-radius:20px 20px 0 0;overscroll-behavior:contain}
+ dialog[open]{animation:sheet .4s cubic-bezier(.16,1,.3,1)}
+ dialog.closing{animation:sheet .22s cubic-bezier(.7,0,.84,0) reverse forwards}
+ .handle{display:block;width:44px;height:5px;margin:0 auto;translate:0 10px;border-radius:9px;background:var(--grey)}
+}
+@keyframes sheet{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){html:not(.motion) .btn.ring{animation:none!important}html:not(.motion) .slides{scroll-behavior:auto}}
+.notice{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--navy);color:#fff;border:1px solid var(--grey);font-size:12px}
+.notice[hidden]{display:none}.notice .btn{flex:none;color:#fff}
+
+.progress{position:fixed;top:env(safe-area-inset-top,0px);bottom:auto;height:3px;z-index:16}
+.gap{display:none}
+nav a{gap:6px}nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hero{align-items:center}
+#hero h1{font-size:clamp(3.6rem,21vw,12rem);perspective:600px}
+#word{font:inherit;line-height:1.2;color:#fff;display:inline-block;text-shadow:0 1px 0 #c9cfe6,0 2px 0 #878fad,0 3px 0 #878fad,0 4px 0 #4b568a,0 5px 0 #001159,0 14px 30px rgba(0,0,0,.7)}
+html.motion #word,#word{animation:float 6s ease-in-out infinite alternate}
+@keyframes float{from{transform:rotateY(-12deg) rotateX(6deg)}to{transform:rotateY(12deg) rotateX(-3deg)}}
+.chips{display:flex;gap:8px;justify-content:center}
+.chips button{min-height:44px;padding:0 18px;border:1px solid var(--grey);border-radius:99px;font:700 16px var(--serif);color:#fff;transition:background .25s,border-color .25s}
+.chips [aria-pressed=true]{background:var(--neon);border-color:var(--neon)}
+#say{min-height:5.1em;max-width:34ch;margin:14px auto 18px;font-size:14px}
+#say.in{animation:up .5s}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+#boom{position:fixed;inset:0;width:100%;height:100%;z-index:14;pointer-events:none}
+@media(max-width:759px){
+ :root{--head:calc(60px + env(safe-area-inset-top,0px))}
+ nav#tracker{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(4,1fr);gap:0;height:auto;padding:0 4px env(safe-area-inset-bottom);overflow:visible;background:var(--bg);border-top:1px solid var(--line)}
+ nav#tracker a{flex-direction:column;justify-content:center;gap:3px;min-height:60px;padding:0;font-size:11px;border:0;border-top:2px solid transparent}
+ nav#tracker a[aria-current]{border-color:var(--neon)}
+ .gap{display:block;margin-right:auto}.logo{margin-right:0}
+ footer{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+ #hero{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .notice,body>.toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+
+.lang{display:flex;flex:none;border:1px solid var(--line);border-radius:99px;padding:2px;font-size:11px;font-weight:600}
+.lang span{padding:4px 7px;border-radius:99px}.lang [aria-current]{background:var(--fg);color:var(--bg)}
+.switch{width:52px}.switch i{transform:translateX(20px)}
+#hero{overflow:hidden}
+#boom{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#hero h1{font-size:clamp(3.6rem,20vw,12rem);perspective:700px}
+#word{animation:none;text-shadow:none;position:relative;touch-action:pan-y;user-select:none}
+#cube3d{position:relative;display:block;transform-style:preserve-3d}
+#cube3d b{display:block;font-weight:700;line-height:1.2;padding:0 8px}
+#cube3d b+b{position:absolute;inset:0}
+.carousel{width:100%;max-width:440px;margin:6px auto 18px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track article{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 12px;min-height:8.4em}
+.track h2{font-size:1.8rem;margin-bottom:6px}.track p{font-size:14px;max-width:34ch;margin:auto}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots button{width:56px;height:32px;display:grid;align-items:center}
+.dots i{display:block;height:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.dots i::after{content:"";display:block;height:100%;background:var(--neon);transform:scaleX(0);transform-origin:left}
+.dots [aria-current] i::after{transform:scaleX(1)}
+.dots.auto [aria-current] i::after{animation:fill 7s linear}
+@keyframes fill{from{transform:scaleX(0)}}
+@media(max-width:759px){.bar{gap:8px;padding:0 16px}.bar #shopNow{padding:4px 12px;white-space:nowrap}.logo{font-size:15px}}
+
+#word{color:transparent;padding:0 12px;cursor:pointer}
+#boom{pointer-events:none}
+.carousel{max-width:340px;margin:2px auto 12px}
+.track article{min-height:0;padding:2px 8px}.track h2{font-size:1.15rem;margin-bottom:2px}.track p{font-size:12.5px}
+.dots button{width:36px;height:28px}.dots i{height:2px}
+#calcTitle{font:700 1.4rem var(--serif);margin-bottom:10px}
+#result:empty{display:none}
+.shop .note{margin:-4px 0 14px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <a class="logo" href="#hero"><img src="./assets/logo-munin.svg" alt="MUNIN" width="120" height="24"></a>
+  <span class="gap"></span>
+  <button class="lang" id="lang" type="button"><span data-l="id">ID</span><span data-l="en">EN</span></button>
+  <button class="switch" id="theme" type="button" role="switch" aria-label="Mode gelap"><i></i></button>
+  <a class="btn solid" id="shopNow" target="_blank" rel="noopener">Shop Now</a>
+ </div>
+ <nav id="tracker" aria-label="Navigasi section">
+  <a href="#hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</a><a href="#collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 3-7 3-8 0z"/></svg>Collection</a><a href="#size-guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/></svg>Size Guide</a><a href="#highlights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2"/></svg>Highlights</a>
+ </nav>
+ <div class="progress" id="progress"></div>
+</header>
+
+<div class="notice" id="nojs">JavaScript tidak berjalan di tampilan ini, jadi animasi tidak muncul. Buka file di Chrome atau Safari.</div>
+<div class="notice" id="calmNote" hidden>Animasi dimatikan karena perangkat mengaktifkan “Kurangi gerakan”.<button class="btn" type="button" id="motionOn">Nyalakan</button></div>
+
+<main>
+ <section id="hero">
+  <canvas id="boom" aria-hidden="true"></canvas>
+  <img src="./assets/hero.jpg" alt="Visual editorial MUNIN" fetchpriority="high" onerror="this.remove()">
+  <h1><button id="word" type="button">MUNIN</button></h1>
+  <p class="tag">Aura At Its Peak</p>
+  <div class="carousel"><div class="track" id="track"><article><h2>Mind</h2><p></p></article><article><h2>Evolve</h2><p></p></article><article><h2>Memory</h2><p></p></article></div><div class="dots" id="dots"><button type="button" aria-label="Mind"><i></i></button><button type="button" aria-label="Evolve"><i></i></button><button type="button" aria-label="Memory"><i></i></button></div></div>
+  <a class="btn" href="#collection">Lihat koleksi</a>
+ </section>
+
+ 
+
+ <section id="collection">
+  <h2 class="d3">Collection</h2>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="stock"></p>
+ </section>
+
+ <section id="size-guide">
+  <h2 class="d3">Size Guide</h2>
+  <div class="calc d3">
+   <p id="calcTitle">Masukkan datamu</p>
+   <div class="fields">
+    <label>Gender<select id="gender"><option value="pria">Pria</option><option value="wanita">Wanita</option></select></label>
+    <label>Tinggi (cm)<input id="height" type="number" inputmode="numeric" placeholder="170"></label>
+    <label>Berat (kg)<input id="weight" type="number" inputmode="numeric" placeholder="65"></label>
+   </div>
+   <p id="result" aria-live="polite"></p>
+   <a class="btn ring wa" id="sizeWa" target="_blank" rel="noopener">Tanya ukuran via WhatsApp</a>
+   <div class="table"><table class="matrix" id="matrix"></table></div>
+   <p class="note">Ketuk sel untuk memilih ukuran. Matriks ini perkiraan untuk kaos. Selera longgar atau pas bisa menggeser satu ukuran.</p>
+  </div>
+  <div class="table d3" tabindex="0" role="region" aria-label="Tabel ukuran"><table id="sizes"></table></div>
+  <p class="note" id="sizeNote"></p>
+ </section>
+
+ <section id="highlights">
+  <h2 class="d3">Highlights</h2>
+  <div class="shop">
+   <a class="btn ring wa d3" data-link="wa">Order langsung via WhatsApp</a>
+   <p class="note d3">Tanpa biaya admin, bisa tanya ukuran.</p>
+   <a class="btn ring shp d3" data-link="shopee">Belanja di Shopee</a>
+   <a class="btn d3" data-link="tiktokShop">Belanja di TikTok Shop</a>
+   <a class="btn d3" data-link="instagram">Konten di Instagram</a>
+   <a class="btn d3" data-link="tiktok">Konten di TikTok</a>
+  </div>
+  <div class="content" id="content"></div>
+ </section>
+</main>
+
+<footer>
+ <strong>MUNIN</strong>: Aura At Its Peak
+ <nav aria-label="Tautan toko dan sosial" id="social"></nav>
+ <p class="note">© <span id="year"></span> MUNIN</p>
+</footer>
+
+<dialog id="modal" aria-labelledby="mTitle">
+ <div class="sheethead"><i class="handle"></i><button class="close" type="button" id="close">Tutup</button></div>
+ <div class="detail">
+  <div><div class="gallery"><div class="slides" id="slides"></div><button class="gnav prev" type="button" id="prev" aria-label="Foto sebelumnya">‹</button><button class="gnav next" type="button" id="next" aria-label="Foto berikutnya">›</button><span id="count" aria-live="polite"></span></div></div>
+  <div>
+   <h2 id="mTitle"></h2>
+   <ul id="mSpecs"></ul>
+   <p class="note" id="mStock"></p>
+   <div class="actions">
+    <a class="btn ring shp" id="mShopee" target="_blank" rel="noopener">Buy on Shopee</a>
+    <a class="btn" id="mTiktok" target="_blank" rel="noopener">Buy on TikTok Shop</a>
+    <a class="btn ring wa" id="mWa" target="_blank" rel="noopener">Order / CS via WhatsApp</a>
+    <button class="btn" id="mCopy" type="button">Salin link &amp; info produk</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<script>
+/* =============== KONFIGURASI: UBAH DI SINI =============== */
+const LINKS = {
+  shopee:     'https://shopee.co.id/munin.id',               // cek kembali
+  tiktokShop: 'https://www.tiktok.com/@munin.id',      
+  tiktok:     'https://www.tiktok.com/@munin.id',      
+  instagram:  'https://www.instagram.com/munin.id',    
+  whatsapp:   '6285280004806'  // dari website lama
+};
+const STOCK_NOTE = {
+  id: 'Bahan premium, dibuat untuk dipakai berulang kali.',
+  en: 'Premium fabric, made to be worn on repeat.'
+};
+
+/* PRODUK: salin satu blok {...} untuk menambah. 
+   images   : daftar foto (angle), yang pertama jadi foto kartu
+   specs    : bebas, satu baris per poin
+   shopee / tiktokShop : opsional, link khusus produk */
+const PRODUCTS = [
+  { name: 'Munin T-Shirt Trinity', category: 'T-Shirt',
+    images: ['./assets/trinity-depan.jpg', './assets/trinity-belakang.jpg'],
+    specs: { id: ['Ukuran M, L, XL'], en: ['Sizes M, L, XL'] },
+    shopee: 'https://shopee.co.id/product/1939579335/56273773264/', tiktokShop: '' }
+];
+
+/* UKURAN (cm): ukuran final */
+/* KONTEN unggulan (opsional). Contoh isi:
+   { title:'Drop terbaru', url:'https://www.instagram.com/p/...', image:'./assets/konten-1.jpg' } */
+const CONTENT = [];
+
+/* KALKULATOR: baris = berat, kolom = tinggi. Ubah isi sel sesuai fitting asli */
+const WEIGHT = [50, 60, 75, 90];      // batas: <50, 50-59, 60-74, 75-89, 90+
+const HEIGHT = [160, 170, 180];       // batas: <160, 160-169, 170-179, 180+
+const FIT = {
+  pria:   [['M','M','M','M'], ['M','M','M','M'], ['M','M','M/L','M/L'], ['L','L','L','XL'], ['XL','XL','XL','XL']],
+  wanita: [['M','M','M','M'], ['M','M','M','M'], ['M','L','L','L'], ['L','XL','XL','XL'], ['XL','XL','XL','XL']]
+};
+const SIZE_IS_EXAMPLE = false;
+const SIZE_HEAD = { id: ['Ukuran', 'Lebar dada', 'Panjang', 'Lengan'], en: ['Size', 'Chest width', 'Length', 'Sleeve'] };
+const SIZE_ROWS = [
+  ['M', 49, 67, 18], ['L', 51, 70, 20], ['XL', 57, 73, 23]
+];
+/* ================= AKHIR KONFIGURASI ================= */
+
+const $ = id => document.getElementById(id);
+let lang = 'id';
+try { if (localStorage.getItem('munin-lang') === 'en') lang = 'en'; } catch (e) {}
+const tr = (id, en) => lang === 'en' ? en : id;
+const pick = v => v && v[lang] !== undefined ? v[lang] : v;
+const root = document.documentElement;
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function picture(frame, src, alt) {
+  const img = new Image();
+  frame.classList.remove('missing');
+  frame.dataset.path = src;
+  img.alt = alt;
+  img.loading = 'lazy';
+  img.onerror = () => { img.remove(); frame.classList.add('missing'); };
+  img.src = src;
+  frame.replaceChildren(img);
+}
+
+/* Logo: tampilkan teks jika file belum ada */
+const logo = document.querySelector('.logo img');
+const logoFallback = () => logo.replaceWith('MUNIN');
+logo.onerror = logoFallback;
+if (logo.complete && !logo.naturalWidth) logoFallback();
+
+/* Tema */
+function themeLabel() {
+  $('theme').setAttribute('aria-checked', root.dataset.theme === 'dark');
+}
+$('theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('munin-theme', root.dataset.theme); } catch (e) {}
+  themeLabel();
+};
+themeLabel();
+
+/* Katalog dan filter */
+let shownCategory = 'All';
+function render(category) {
+  shownCategory = category;
+  const list = PRODUCTS.filter(p => category === 'All' || p.category === category);
+  $('grid').replaceChildren(...list.map(p => {
+    const card = el('button', null, 'product d3');
+    const frame = el('div', null, 'frame');
+    card.type = 'button';
+    picture(frame, p.images[0], p.name);
+    card.append(frame, el('h3', p.name), el('small', p.category));
+    card.onclick = () => openModal(p);
+    return card;
+  }));
+  [...$('filters').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.c === category));
+}
+const categories = [...new Set(PRODUCTS.map(p => p.category).filter(Boolean))];
+if (PRODUCTS.length) {
+  $('filters').append(...['All', ...categories].map(c => {
+    const b = el('button', c);
+    b.dataset.c = c;
+    b.type = 'button';
+    b.onclick = () => { render(c); dispatchEvent(new Event('refresh3d')); b.parentNode.scrollTo({ left: b.offsetLeft - (b.parentNode.clientWidth - b.clientWidth) / 2, behavior: 'smooth' }); };
+    return b;
+  }));
+  render('All');
+  $('stock').textContent = pick(STOCK_NOTE);
+} else {
+  $('stock').textContent = tr('Koleksi segera hadir.', 'Collection coming soon.');
+}
+
+/* Modal */
+const modal = $('modal');
+const waUrl = text => 'https://wa.me/' + LINKS.whatsapp + '?text=' + encodeURIComponent(text);
+const slides = $('slides');
+let current;
+const slideAt = () => Math.round(slides.scrollLeft / (slides.clientWidth || 1));
+function syncGallery() {
+  const n = slides.children.length, i = slideAt();
+  $('count').textContent = (i + 1) + '/' + n;
+  $('prev').disabled = i <= 0;
+  $('next').disabled = i >= n - 1;
+  $('prev').hidden = $('next').hidden = $('count').hidden = n < 2;
+}
+slides.addEventListener('scroll', syncGallery, { passive: true });
+const go = step => slides.scrollTo({ left: (slideAt() + step) * slides.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+function openModal(p) {
+  current = p;
+  slides.replaceChildren(...p.images.map((src, i) => {
+    const frame = el('div', null, 'frame');
+    picture(frame, src, p.name + tr(', foto ', ', photo ') + (i + 1));
+    return frame;
+  }));
+  $('mTitle').textContent = p.name;
+  $('mSpecs').replaceChildren(...[].concat(pick(p.specs) || []).map(s => el('li', s)));
+  $('mStock').textContent = pick(STOCK_NOTE);
+  $('mShopee').href = p.shopee || LINKS.shopee;
+  $('mTiktok').href = p.tiktokShop || LINKS.tiktokShop;
+  $('mWa').href = waUrl(tr('Halo MUNIN, saya tertarik dengan ', 'Hi MUNIN, I am interested in ') + p.name + '.');
+  modal.style.translate = '';
+  modal.showModal();
+  modal.scrollTop = 0;
+  slides.scrollLeft = 0;
+  syncGallery();
+}
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let toastTimer;
+function toast(text) {
+  document.querySelector('.toast')?.remove();
+  const t = el('div', text, 'toast');
+  t.setAttribute('role', 'status');
+  (modal.open ? modal : document.body).append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 2200);
+}
+$('mCopy').onclick = async () => {
+  const url = location.origin + location.pathname + '?produk=' + slug(current.name);
+  const text = [current.name, ...[].concat(pick(current.specs) || []), url].join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    const area = el('textarea', text);
+    modal.append(area); area.select();
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    area.remove();
+  }
+  toast(ok ? tr('Info produk tersalin', 'Product info copied') : tr('Gagal menyalin', 'Copy failed'));
+};
+/* Geser ke bawah untuk menutup (hanya HP dan saat isi di paling atas) */
+let start = null, drag = 0;
+modal.addEventListener('touchstart', e => {
+  drag = 0;
+  start = innerWidth < 760 && modal.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0] : null;
+}, { passive: true });
+modal.addEventListener('touchmove', e => {
+  if (!start) return;
+  const dx = e.touches[0].clientX - start.clientX, dy = e.touches[0].clientY - start.clientY;
+  if (!drag && (dy < 0 || Math.abs(dx) > Math.abs(dy))) { start = null; return; }
+  e.preventDefault();
+  drag = Math.max(1, dy);
+  modal.style.translate = '0 ' + drag + 'px';
+}, { passive: false });
+function release(cancelled) {
+  if (!start) return;
+  start = null;
+  if (!cancelled && drag > 110) closeModal();
+  else modal.style.translate = '';
+}
+modal.addEventListener('touchend', () => release(false));
+modal.addEventListener('touchcancel', () => release(true));
+function closeModal() {
+  if (modal.classList.contains('closing')) return;
+  modal.classList.add('closing');
+  setTimeout(() => { modal.close(); modal.classList.remove('closing'); }, 220);
+}
+$('close').onclick = closeModal;
+modal.addEventListener('cancel', e => { e.preventDefault(); closeModal(); });
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+/* Tabel ukuran */
+function sizeTable() {
+[pick(SIZE_HEAD), ...SIZE_ROWS].forEach((row, r) => {
+  const tr = $('sizes').insertRow();
+  row.forEach((value, c) => {
+    const cell = el(r === 0 || c === 0 ? 'th' : 'td', value);
+    if (r === 0) cell.scope = 'col';
+    else if (c === 0) cell.scope = 'row';
+    tr.append(cell);
+  });
+});
+}
+sizeTable();
+$('sizeNote').textContent = 'Satuan cm.' + (SIZE_IS_EXAMPLE ? ' Angka ini masih contoh, konfirmasi ukuran lewat WhatsApp.' : '');
+
+/* Footer dan Highlights */
+const hrefs = { wa: waUrl(''), shopee: LINKS.shopee, tiktokShop: LINKS.tiktokShop, instagram: LINKS.instagram, tiktok: LINKS.tiktok };
+function out(a, url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
+document.querySelectorAll('[data-link]').forEach(a => out(a, hrefs[a.dataset.link]));
+[['Shopee (munin.id)','shopee'],['TikTok Shop','tiktokShop'],['TikTok','tiktok'],['Instagram','instagram'],['WhatsApp Business','wa']]
+  .forEach(([label, key]) => $('social').append(out(el('a', label), hrefs[key])));
+CONTENT.forEach(c => {
+  const a = out(el('a', null, 'd3'), c.url), frame = el('div', null, 'frame');
+  picture(frame, c.image, c.title);
+  a.append(frame, el('p', c.title));
+  $('content').append(a);
+});
+$('year').textContent = new Date().getFullYear();
+
+/* Kalkulator ukuran */
+const WL = ['<50','50-59','60-74','75-89','90+'], HL = ['<160','160-169','170-179','180+'];
+const band = (v, limits) => limits.filter(x => v >= x).length;
+let picked = null;
+function calc() {
+  const g = $('gender').value, h = +$('height').value, w = +$('weight').value;
+  const valid = h >= 145 && h <= 195 && w >= 40 && w <= 105;
+  const auto = valid ? [band(w, WEIGHT), band(h, HEIGHT)] : null;
+  const cell = picked || auto;
+  $('matrix').replaceChildren();
+  [['kg / cm', ...HL], ...FIT[g].map((row, i) => [WL[i], ...row])].forEach((row, i) => {
+    const tr = $('matrix').insertRow();
+    row.forEach((v, j) => {
+      const on = cell && i - 1 === cell[0] && j - 1 === cell[1];
+      const td = el(i && j ? 'td' : 'th', v, on ? 'on' : '');
+      if (i && j) {
+        td.tabIndex = 0;
+        td.setAttribute('aria-selected', !!on);
+        td.onclick = () => { picked = [i - 1, j - 1]; calc(); $('matrix').rows[i].cells[j].focus({ preventScroll: true }); };
+        td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); td.click(); } };
+      }
+      tr.append(td);
+    });
+  });
+  const size = cell ? FIT[g][cell[0]][cell[1]] : '';
+  $('result').textContent = size ? tr('Ukuran ', 'Size ') + size.replace('/', tr(' atau ', ' or ')) : (h && w ? tr('Tanya CS dulu', 'Ask our CS') : '');
+  const H = picked ? HL[picked[1]] : h, W = picked ? WL[picked[0]] : w, has = picked || (h && w);
+  const who = tr(g, g === 'pria' ? 'male' : 'female');
+  out($('sizeWa'), waUrl(!has ? tr('Halo MUNIN, saya mau tanya ukuran.', 'Hi MUNIN, I have a question about sizing.') : tr(
+    `Halo MUNIN, saya ${who}, tinggi ${H} cm, berat ${W} kg. ${size ? 'Ukuran: ' + size + '. ' : ''}Bisa bantu cek ukuran?`,
+    `Hi MUNIN, I am ${who}, height ${H} cm, weight ${W} kg. ${size ? 'Size: ' + size + '. ' : ''}Can you help me check my size?`)));
+}
+['gender','height','weight'].forEach(id => $(id).addEventListener('input', () => { picked = null; calc(); }));
+calc();
+
+/* 3D scroll: posisi di-cache, loop tidur saat diam */
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let calm = motion.matches && !root.classList.contains('motion'), items = [], end = 0, vh = 0, running = false;
+const state = new WeakMap();
+const clamp = v => Math.min(1, Math.max(0, v));
+function pageTop(n) { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; }
+function measure() {
+  vh = innerHeight; end = root.scrollHeight - vh;
+  items = [...document.querySelectorAll('.d3')].map(n => ({ n, top: pageTop(n), h: n.offsetHeight }));
+  wake();
+}
+function wake() { if (!running) { running = true; requestAnimationFrame(depth); } }
+function depth() {
+  let moving = false;
+  const y = scrollY;
+  items.forEach(({ n, top, h }, i) => {
+    let t = 0;
+    if (!calm) {
+      const at = top - y;
+      const target = clamp((at - vh * .74) / (vh * .3)) * clamp((end - y) / (vh * .3)) - clamp((vh * .16 - at - h * .5) / (vh * .25));
+      t = state.has(n) ? state.get(n) : target;
+      t += (target - t) * .14;
+      if (Math.abs(target - t) > .002) moving = true; else t = target;
+      state.set(n, t);
+    }
+    const a = Math.abs(t);
+    n.style.transform = a < .002 ? '' : `perspective(800px) translate3d(0,${t * 40}px,${-a * 90}px) rotateX(${-t * 28}deg) rotateY(${a * (i % 2 ? 6 : -6)}deg)`;
+    n.style.opacity = a < .002 ? '' : 1 - a * .35;
+  });
+  running = moving;
+  if (moving) requestAnimationFrame(depth);
+}
+addEventListener('scroll', wake, { passive: true });
+addEventListener('resize', measure);
+addEventListener('refresh3d', measure);
+motion.addEventListener('change', () => { calm = motion.matches && !root.classList.contains('motion'); $('calmNote').hidden = !calm; wake(); });
+new ResizeObserver(measure).observe(document.body);
+measure();
+
+/* Home: MUNIN 3D dari partikel halus (WebGL). Ketuk berulang = makin menyebar */
+const word = $('word'), hero = $('hero'), boom = $('boom');
+const gl = boom.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+let grains = [], moved, count = 0, fontSize = 0, dpr = 1, aimX = 0, aimY = 0, rotX = 0, rotY = 0;
+let touched = -1e9, heroSeen = true, combo = 0, lastTap = -1e9, prev = 0, lag = 0;
+const buffers = {}, uni = {}, loc = {};
+
+function setupGL() {
+  const vs = `
+    attribute vec3 home, move, tint; attribute vec2 info;
+    uniform vec2 res, center, rot; uniform float dpr, time, halo;
+    varying vec3 vColor; varying float vAlpha;
+    void main() {
+      vec3 p = home + move;
+      p.xy += vec2(sin(time * 1.3 + info.y * 40.), cos(time * 1.1 + info.y * 23.)) * .22;
+      float cy = cos(rot.y), sy = sin(rot.y), cx = cos(rot.x), sx = sin(rot.x);
+      p = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
+      p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx);
+      float k = 700. / (700. - p.z);
+      vec2 q = center + p.xy * k;
+      gl_Position = vec4(q.x / res.x * 2. - 1., 1. - q.y / res.y * 2., 0., 1.);
+      gl_PointSize = info.x * k * dpr * (halo > .5 ? 3.6 : 1.);
+      float glint = .88 + .12 * sin(time * 2.4 + info.y * 60.);
+      vColor = halo > .5 ? vec3(0., .19, 1.) : tint * glint;
+      vAlpha = halo > .5 ? .045 : 1.;
+    }`;
+  const fs = `
+    precision mediump float; varying vec3 vColor; varying float vAlpha;
+    void main() {
+      float a = smoothstep(.5, .12, length(gl_PointCoord - .5)) * vAlpha;
+      gl_FragColor = vec4(vColor * a, a);
+    }`;
+  const program = gl.createProgram();
+  [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, code]) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(program, sh);
+  });
+  gl.linkProgram(program); gl.useProgram(program);
+  ['home', 'move', 'tint', 'info'].forEach(n => { loc[n] = gl.getAttribLocation(program, n); buffers[n] = gl.createBuffer(); gl.enableVertexAttribArray(loc[n]); });
+  ['res', 'center', 'rot', 'dpr', 'time', 'halo'].forEach(n => uni[n] = gl.getUniformLocation(program, n));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+function upload(name, data, size, usage) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name]);
+  gl.bufferData(gl.ARRAY_BUFFER, data, usage || gl.STATIC_DRAW);
+  gl.vertexAttribPointer(loc[name], size, gl.FLOAT, false, 0, 0);
+}
+function build() {
+  if (!gl) { word.style.color = '#fff'; return; }
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const box = word.getBoundingClientRect();
+  boom.width = hero.clientWidth * dpr; boom.height = hero.clientHeight * dpr;
+  gl.viewport(0, 0, boom.width, boom.height);
+  fontSize = parseFloat(getComputedStyle(word).fontSize);
+  const R = 3, off = document.createElement('canvas');
+  const ow = off.width = Math.ceil(box.width * R), oh = off.height = Math.ceil(box.height * R);
+  const ox = off.getContext('2d', { willReadFrequently: true });
+  ox.font = `700 ${fontSize * R}px 'Gentium Book Plus', Georgia, serif`;
+  ox.textAlign = 'center'; ox.textBaseline = 'middle';
+  ox.fillText('MUNIN', ow / 2, oh / 2);
+  const data = ox.getImageData(0, 0, ow, oh).data;
+  const solid = (x, y) => { x = Math.round(x * R); y = Math.round(y * R); return x >= 0 && y >= 0 && x < ow && y < oh && data[(y * ow + x) * 4 + 3] > 120; };
+  const w = ow / R, h = oh / R, depth = fontSize * .2, layers = 11;
+  const step = Math.max(1.15, fontSize / 62);
+  const back = [], front = [];
+  const grain = (x, y, z, size, tint) => ({ hx: x - w / 2, hy: y - h / 2, hz: z, dx: 0, dy: 0, dz: 0, vx: 0, vy: 0, vz: 0, at: -1e9, hold: 350, size, tint, seed: Math.random() });
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+    const px = x + (Math.random() - .5) * step * .45, py = y + (Math.random() - .5) * step * .45;
+    if (!solid(px, py)) continue;
+    const shade = .9 + Math.random() * .1;
+    front.push(grain(px, py, depth / 2, step * (1.35 + Math.random() * .35), [shade, shade, 1]));
+    if (solid(px - step, py) && solid(px + step, py) && solid(px, py - step) && solid(px, py + step)) continue;
+    for (let l = 0; l < layers; l++) {
+      const t = l / layers; // 0 = belakang, mendekati 1 = muka
+      back.push(grain(px, py, -depth / 2 + depth * t, step * 1.25, [.02 + .5 * t * t, .1 + .52 * t * t, .42 + .52 * t]));
+    }
+  }
+  back.sort((a, b) => a.hz - b.hz);
+  grains = back.concat(front);
+  count = grains.length;
+  moved = new Float32Array(count * 3);
+  upload('home', new Float32Array(grains.flatMap(g => [g.hx, g.hy, g.hz])), 3);
+  upload('tint', new Float32Array(grains.flatMap(g => g.tint)), 3);
+  upload('info', new Float32Array(grains.flatMap(g => [g.size, g.seed])), 2);
+}
+function aim(e) {
+  const r = word.getBoundingClientRect(), limit = v => Math.max(-1, Math.min(1, v));
+  aimY = limit((e.clientX - r.left - r.width / 2) / (r.width * .6)) * 30;
+  aimX = -limit((e.clientY - r.top - r.height / 2) / 180) * 20;
+  touched = performance.now();
+}
+hero.addEventListener('pointermove', aim, { passive: true });
+new IntersectionObserver(e => heroSeen = e[0].isIntersecting).observe(hero);
+word.addEventListener('click', e => {
+  if (calm) return;
+  const r = word.getBoundingClientRect(), now = performance.now();
+  combo = now - lastTap < 900 ? Math.min(combo + 1, 7) : 0;
+  lastTap = now;
+  const px = e.detail ? e.clientX - r.left - r.width / 2 : 0, py = e.detail ? e.clientY - r.top - r.height / 2 : 0;
+  const radius = fontSize * (.65 + combo * .13), power = 1 + combo * .45;
+  for (const g of grains) {
+    const x = g.hx - px, y = g.hy - py, dist = Math.hypot(x, y);
+    if (dist > radius) continue;
+    const force = (1 - dist / radius) * (2 + Math.random() * 7) * power;
+    const a = Math.atan2(y + g.dy, x + g.dx) + (Math.random() - .5) * 1.6;
+    g.vx += Math.cos(a) * force; g.vy += Math.sin(a) * force; g.vz += (Math.random() - .35) * force;
+    g.at = now; g.hold = 350 + combo * 170;
+  }
+  navigator.vibrate?.(10 + combo * 4);
+});
+function step(now) {
+  for (let i = 0; i < count; i++) {
+    const g = grains[i];
+    // pegas menguat bertahap agar kembalinya mengalir
+    const p = Math.max(0, Math.min(1, (now - g.at - g.hold) / 1300)), k = .0006 + .0085 * p * p * (3 - 2 * p);
+    g.vx = (g.vx - g.dx * k) * .91; g.vy = (g.vy - g.dy * k) * .91; g.vz = (g.vz - g.dz * k) * .91;
+    g.dx += g.vx; g.dy += g.vy; g.dz += g.vz;
+    moved[i * 3] = g.dx; moved[i * 3 + 1] = g.dy; moved[i * 3 + 2] = g.dz;
+  }
+}
+if (gl) {
+  setupGL();
+  requestAnimationFrame(function spin(now) {
+    requestAnimationFrame(spin);
+    const dt = Math.min(50, now - (prev || now)); prev = now;
+    if (!heroSeen || !count) return;
+    const idle = now - touched > 2500, ease = 1 - Math.exp(-dt / 220);
+    rotY += ((calm ? -.25 : (idle ? Math.sin(now / 1900) * 24 : aimY) * Math.PI / 180) - rotY) * ease;
+    rotX += ((calm ? .1 : (idle ? Math.cos(now / 2400) * 9 : aimX) * Math.PI / 180) - rotX) * ease;
+    // fisika tetap 60 langkah per detik di layar 60 maupun 120 Hz
+    for (lag += dt; lag >= 16.6; lag -= 16.6) step(now);
+    const area = hero.getBoundingClientRect(), r = word.getBoundingClientRect();
+    upload('move', moved, 3, gl.DYNAMIC_DRAW);
+    gl.uniform2f(uni.res, area.width, area.height);
+    gl.uniform2f(uni.center, r.left - area.left + r.width / 2, r.top - area.top + r.height / 2);
+    gl.uniform2f(uni.rot, rotX, rotY);
+    gl.uniform1f(uni.dpr, dpr);
+    gl.uniform1f(uni.time, calm ? 0 : now / 1000);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uni.halo, 1); gl.drawArrays(gl.POINTS, 0, count);
+    gl.uniform1f(uni.halo, 0); gl.drawArrays(gl.POINTS, 0, count);
+  });
+}
+new ResizeObserver(build).observe(hero);
+document.fonts?.load("700 80px 'Gentium Book Plus'").then(build).catch(() => {});
+
+/* Carousel Mind, Evolve, Memory: geser otomatis tiap 7 detik */
+const track = $('track'), dots = [...$('dots').children];
+const SAY = {
+  id: ['Tahu ke mana kamu melangkah.', '1% lebih baik setiap hari.', 'Tinggalkan jejak yang membekas.'],
+  en: ['Know where you’re going.', 'Get 1% better every day.', 'Leave a mark that lasts.']
+};
+let slideNow = 0, timer;
+function mark(i) {
+  slideNow = i;
+  clearTimeout(timer);
+  dots.forEach(d => d.removeAttribute('aria-current'));
+  $('dots').classList.toggle('auto', !calm);
+  void $('dots').offsetWidth;
+  dots[i].setAttribute('aria-current', 'true');
+  if (!calm) timer = setTimeout(() => goSlide((i + 1) % dots.length), 7000);
+}
+function goSlide(i) {
+  track.scrollTo({ left: i * track.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+  mark(i);
+}
+dots.forEach((d, i) => d.onclick = () => goSlide(i));
+let settle;
+track.addEventListener('scroll', () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== slideNow) mark(i); }, 120);
+}, { passive: true });
+
+/* Progress bar dan section aktif */
+const tabs = [...$('tracker').children];
+const sections = tabs.map(a => document.querySelector(a.hash));
+let ticking = false, shown = -1;
+function update() {
+  ticking = false;
+  const max = root.scrollHeight - innerHeight;
+  const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  $('progress').style.transform = 'scaleX(' + ratio + ')';
+  let active = 0;
+  sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * .4) active = i; });
+  if (ratio > .995) active = sections.length - 1;
+  tabs.forEach((a, i) => i === active ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+  if (active !== shown) {
+    // scrollTo pada nav (bukan scrollIntoView) agar tidak memotong smooth scroll halaman
+    shown = active;
+    const bar = $('tracker'), a = tabs[active];
+    bar.scrollTo({ left: a.offsetLeft - (bar.clientWidth - a.clientWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+  }
+}
+function queue() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+addEventListener('scroll', queue, { passive: true });
+addEventListener('resize', queue);
+new ResizeObserver(queue).observe(document.body);
+update();
+const wanted = new URLSearchParams(location.search).get('produk');
+const linked = wanted && PRODUCTS.find(p => slug(p.name) === wanted);
+if (linked) openModal(linked);
+
+/* =============== BAHASA: [selector, Indonesia, English] =============== */
+const TEXT = [
+  ['#tracker a:nth-child(1)', 'Beranda', 'Home'], ['#tracker a:nth-child(2)', 'Koleksi', 'Collection'],
+  ['#tracker a:nth-child(3)', 'Ukuran', 'Size Guide'], ['#tracker a:nth-child(4)', 'Sorotan', 'Highlights'],
+  ['#hero .btn', 'Lihat koleksi', 'View collection'], ['#collection > h2', 'Koleksi', 'Collection'],
+  ['#size-guide > h2', 'Panduan Ukuran', 'Size Guide'], ['#highlights > h2', 'Sorotan', 'Highlights'],
+  ['#calcTitle', 'Masukkan datamu', 'Enter your data'], ['.fields label:nth-child(1)', 'Gender', 'Gender'], ['.fields label:nth-child(2)', 'Tinggi (cm)', 'Height (cm)'],
+  ['.fields label:nth-child(3)', 'Berat (kg)', 'Weight (kg)'], ['#gender option:nth-child(1)', 'Pria', 'Male'],
+  ['#gender option:nth-child(2)', 'Wanita', 'Female'], ['#sizeWa', 'Tanya ukuran via WhatsApp', 'Ask about size on WhatsApp'],
+  ['.calc .note', 'Ketuk sel untuk memilih ukuran. Matriks ini perkiraan untuk kaos. Selera longgar atau pas bisa menggeser satu ukuran.', 'Tap a cell to pick a size. This T-shirt matrix is an estimate; a looser or tighter fit may shift it by one size.'],
+  ['.shop [data-link=wa]', 'Order langsung via WhatsApp', 'Order directly via WhatsApp'],
+  ['.shop .note', 'Tanpa biaya admin, bisa tanya ukuran.', 'No admin fees. Ask sizing anytime.'],
+  ['.shop [data-link=shopee]', 'Belanja di Shopee', 'Shop on Shopee'], ['.shop [data-link=tiktokShop]', 'Belanja di TikTok Shop', 'Shop on TikTok Shop'],
+  ['.shop [data-link=instagram]', 'Konten di Instagram', 'See us on Instagram'], ['.shop [data-link=tiktok]', 'Konten di TikTok', 'See us on TikTok'],
+  ['#close', 'Tutup', 'Close'], ['#mShopee', 'Beli di Shopee', 'Buy on Shopee'], ['#mTiktok', 'Beli di TikTok Shop', 'Buy on TikTok Shop'],
+  ['#mWa', 'Order / CS via WhatsApp', 'Order / CS via WhatsApp'], ['#mCopy', 'Salin link & info produk', 'Copy product link & info'],
+  ['#calmNote', 'Animasi dimatikan karena perangkat mengaktifkan “Kurangi gerakan”.', 'Animations are off because “Reduce motion” is on.'],
+  ['#motionOn', 'Nyalakan', 'Turn on']
+];
+function setLang(next) {
+  lang = next;
+  document.documentElement.lang = lang;
+  try { localStorage.setItem('munin-lang', lang); } catch (e) {}
+  TEXT.forEach(([selector, id, en]) => {
+    const node = document.querySelector(selector);
+    if (!node) return;
+    // ganti hanya teksnya, agar ikon, input, dan tombol di dalamnya tetap ada
+    const text = [...node.childNodes].find(c => c.nodeType === 3 && c.textContent.trim());
+    if (text) text.textContent = tr(id, en);
+  });
+  document.querySelectorAll('.track p').forEach((p, i) => p.textContent = SAY[lang][i]);
+  document.querySelectorAll('#lang span').forEach(n => n.toggleAttribute('aria-current', n.dataset.l === lang));
+  $('lang').setAttribute('aria-label', tr('Ganti bahasa ke Inggris', 'Switch language to Indonesian'));
+  $('theme').setAttribute('aria-label', tr('Mode gelap', 'Dark mode'));
+  word.setAttribute('aria-label', tr('MUNIN, ketuk untuk memecah', 'MUNIN, tap to burst'));
+  $('prev').setAttribute('aria-label', tr('Foto sebelumnya', 'Previous photo'));
+  $('next').setAttribute('aria-label', tr('Foto berikutnya', 'Next photo'));
+  $('sizeNote').textContent = tr('Satuan cm.', 'Measurements in cm.') + (SIZE_IS_EXAMPLE ? tr(' Angka ini masih contoh, konfirmasi ukuran lewat WhatsApp.', ' These are sample numbers; please confirm via WhatsApp.') : '');
+  $('sizes').replaceChildren();
+  sizeTable();
+  if (PRODUCTS.length) {
+    render(shownCategory);
+    $('filters').firstChild.textContent = tr('Semua', 'All');
+  }
+  $('stock').textContent = PRODUCTS.length ? pick(STOCK_NOTE) : tr('Koleksi segera hadir.', 'Collection coming soon.');
+  const wa = waUrl(tr('Halo MUNIN, saya ingin order.', 'Hi MUNIN, I would like to order.'));
+  document.querySelectorAll('[data-link=wa], #social a:last-child').forEach(a => a.href = wa);
+  calc();
+  measure();
+}
+$('lang').onclick = () => setLang(lang === 'id' ? 'en' : 'id');
+$('shopNow').href = LINKS.shopee;
+setLang(lang);
+mark(0);
+
+/* Status animasi */
+$('nojs').remove();
+$('calmNote').hidden = !calm;
+$('motionOn').onclick = () => {
+  root.classList.add('motion');
+  try { localStorage.setItem('munin-motion', 'on'); } catch (e) {}
+  calm = false;
+  $('calmNote').hidden = true;
+  mark(slideNow);
+  measure();
+};
+</script>
+</body>
+</html>
